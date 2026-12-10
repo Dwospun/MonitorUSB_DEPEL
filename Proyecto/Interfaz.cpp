@@ -1,5 +1,7 @@
 #include "Interfaz.h"
 #include <iostream>
+#include <string>
+#include <cstring>
 #include <limits>
 #include <cstdlib>
 #include <windows.h>
@@ -66,6 +68,12 @@ namespace {
     void limpiarEntrada() {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+
+    void copiarCadenaSegura(char* destino, const char* origen, size_t tamDestino) {
+        if (tamDestino == 0) return;
+        strncpy(destino, origen, tamDestino - 1);
+        destino[tamDestino - 1] = '\0';
     }
 }
 
@@ -153,36 +161,37 @@ int leerOpcionSegura(int min, int max) {
     }
 }
 
-Dispositivo formularioRegistrarDispositivo(int idSugerido) {
+Dispositivo formularioRegistrarDispositivo(const char idAsignado[20]) {
     limpiarPantallaInterfaz();
     centrarVerticalmente(12);
 
     Dispositivo d;
-    d.id = idSugerido;
+    memset(&d, 0, sizeof(Dispositivo));
+    copiarCadenaSegura(d.id, idAsignado, sizeof(d.id));
+    copiarCadenaSegura(d.estado, "Conectado", sizeof(d.estado));
     d.conexiones = 0;
-    d.estado = "Conectado";
 
     establecerColor(COLOR_TITULO);
     imprimirCentrado("=== REGISTRAR DISPOSITIVO ===", 29);
     establecerColor(COLOR_SECCION);
-    imprimirCentrado("ID asignado: " + to_string(d.id) + " | Estado: [" + d.estado + "]", 38);
+    imprimirCentrado("ID asignado: " + string(d.id) + " | Estado: [" + string(d.estado) + "]", 42);
     cout << "\n";
     establecerColor(COLOR_NORMAL);
 
     cout << "Nombre descriptivo : ";
-    getline(cin, d.nombre);
+    cin.getline(d.nombre, sizeof(d.nombre));
 
-    cout << "Tipo (USB, disco, mouse, teclado u otro): ";
-    getline(cin, d.tipo);
+    cout << "Tipo (USB, Mouse, Teclado, Otro): ";
+    cin.getline(d.tipo, sizeof(d.tipo));
 
     cout << "Fabricante         : ";
-    getline(cin, d.fabricante);
+    cin.getline(d.fabricante, sizeof(d.fabricante));
 
     cout << "Modelo             : ";
-    getline(cin, d.modelo);
+    cin.getline(d.modelo, sizeof(d.modelo));
 
-    cout << "Fecha (DD/MM/AAAA) : ";
-    getline(cin, d.fechaRegistro);
+    cout << "Fecha (YYYY-MM-DD HH:MM): ";
+    cin.getline(d.fechaRegistro, sizeof(d.fechaRegistro));
 
     establecerColor(COLOR_EXITO);
     cout << "\n[OK] Datos capturados correctamente.\n";
@@ -195,38 +204,38 @@ void formularioEditarDispositivo(Dispositivo& d) {
     limpiarPantallaInterfaz();
     centrarVerticalmente(13);
 
-    string entrada;
+    char buffer[60];
 
     establecerColor(COLOR_TITULO);
     imprimirCentrado("=== ACTUALIZAR DISPOSITIVO ===", 30);
     establecerColor(COLOR_SECCION);
-    imprimirCentrado("ID: " + to_string(d.id) + " (Deje en blanco para conservar)", 42);
+    imprimirCentrado("ID: " + string(d.id) + " (Deje en blanco para conservar)", 44);
     cout << "\n";
     establecerColor(COLOR_NORMAL);
 
     cout << "Nombre [" << d.nombre << "] : ";
-    getline(cin, entrada);
-    if (!entrada.empty()) d.nombre = entrada;
+    cin.getline(buffer, sizeof(buffer));
+    if (buffer[0] != '\0') copiarCadenaSegura(d.nombre, buffer, sizeof(d.nombre));
 
     cout << "Tipo [" << d.tipo << "] : ";
-    getline(cin, entrada);
-    if (!entrada.empty()) d.tipo = entrada;
+    cin.getline(buffer, sizeof(buffer));
+    if (buffer[0] != '\0') copiarCadenaSegura(d.tipo, buffer, sizeof(d.tipo));
 
     cout << "Fabricante [" << d.fabricante << "] : ";
-    getline(cin, entrada);
-    if (!entrada.empty()) d.fabricante = entrada;
+    cin.getline(buffer, sizeof(buffer));
+    if (buffer[0] != '\0') copiarCadenaSegura(d.fabricante, buffer, sizeof(d.fabricante));
 
     cout << "Modelo [" << d.modelo << "] : ";
-    getline(cin, entrada);
-    if (!entrada.empty()) d.modelo = entrada;
+    cin.getline(buffer, sizeof(buffer));
+    if (buffer[0] != '\0') copiarCadenaSegura(d.modelo, buffer, sizeof(d.modelo));
 
     cout << "Fecha [" << d.fechaRegistro << "] : ";
-    getline(cin, entrada);
-    if (!entrada.empty()) d.fechaRegistro = entrada;
+    cin.getline(buffer, sizeof(buffer));
+    if (buffer[0] != '\0') copiarCadenaSegura(d.fechaRegistro, buffer, sizeof(d.fechaRegistro));
 
     cout << "Estado [" << d.estado << "] : ";
-    getline(cin, entrada);
-    if (!entrada.empty()) d.estado = entrada;
+    cin.getline(buffer, sizeof(buffer));
+    if (buffer[0] != '\0') copiarCadenaSegura(d.estado, buffer, sizeof(d.estado));
 
     establecerColor(COLOR_EXITO);
     cout << "\n[OK] Cambios aplicados.\n";
@@ -236,22 +245,20 @@ void formularioEditarDispositivo(Dispositivo& d) {
 void mostrarReporteEstadistico(Dispositivo lista[], int total) {
     int conectados = 0;
     int desconectados = 0;
-    int usb = 0, disco = 0, mouse = 0, teclado = 0, otro = 0;
+    int usb = 0, mouse = 0, teclado = 0, otro = 0;
 
     for (int i = 0; i < total; ++i) {
-        if (lista[i].estado == "Conectado" || lista[i].estado == "conectado") {
+        if (strcmp(lista[i].estado, "Conectado") == 0 || strcmp(lista[i].estado, "conectado") == 0) {
             ++conectados;
         } else {
             ++desconectados;
         }
 
-        if (lista[i].tipo == "USB" || lista[i].tipo == "Memoria USB") {
+        if (strcmp(lista[i].tipo, "USB") == 0 || strcmp(lista[i].tipo, "usb") == 0) {
             ++usb;
-        } else if (lista[i].tipo == "Disco" || lista[i].tipo == "disco externo") {
-            ++disco;
-        } else if (lista[i].tipo == "Mouse" || lista[i].tipo == "mouse") {
+        } else if (strcmp(lista[i].tipo, "Mouse") == 0 || strcmp(lista[i].tipo, "mouse") == 0) {
             ++mouse;
-        } else if (lista[i].tipo == "Teclado" || lista[i].tipo == "teclado") {
+        } else if (strcmp(lista[i].tipo, "Teclado") == 0 || strcmp(lista[i].tipo, "teclado") == 0) {
             ++teclado;
         } else {
             ++otro;
@@ -275,8 +282,7 @@ void mostrarReporteEstadistico(Dispositivo lista[], int total) {
     establecerColor(COLOR_SECCION);
     imprimirCentrado("╠══════════════════════════════════════════════════╣", ANCHO_CAJA);
     establecerColor(COLOR_NORMAL);
-    imprimirCentrado("║  USB/Memoria: " + to_string(usb) + " | Discos: " + to_string(disco) + " | Mouse: " + to_string(mouse) + string(12, ' ') + "║", ANCHO_CAJA);
-    imprimirCentrado("║  Teclados: " + to_string(teclado) + " | Otros: " + to_string(otro) + string(26, ' ') + "║", ANCHO_CAJA);
+    imprimirCentrado("║  USB: " + to_string(usb) + " | Mouse: " + to_string(mouse) + " | Teclados: " + to_string(teclado) + " | Otros: " + to_string(otro) + string(5, ' ') + "║", ANCHO_CAJA);
     establecerColor(COLOR_TITULO);
     imprimirCentrado("╚══════════════════════════════════════════════════╝", ANCHO_CAJA);
     establecerColor(COLOR_NORMAL);

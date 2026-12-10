@@ -1,24 +1,92 @@
 #include <iostream>
+#include <cstdio>
 #include "Dispositivo.h"
-// Conforme tus compañeros suban sus módulos, irás descomentando estas líneas:
-// #include "Interfaz.h"
-// #include "Eventos.h"
-// #include "Archivos.h"
+#include "Interfaz.h"
 
 using namespace std;
 
 int main() {
-    cout << "=========================================================" << endl;
-    cout << "   SISTEMA DE MONITOREO Y ADMINISTRACION DE DISPOSITIVOS" << endl;
-    cout << "=========================================================" << endl;
+    const int MAX_DISPOSITIVOS = 100;
+    Dispositivo lista[MAX_DISPOSITIVOS];
+    int total = 0;
+    int opcion = 0;
 
-    // 1. Inicializar datos (Cargar catalogo desde Datos/dispositivos.dat)
-    cout << "[INFO] Inicializando sistema y cargando registros..." << endl;
+    configurarInterfazConsola();
 
-    // 2. Enlazar menu principal de 9 opciones (Modulo Interfaz - Paloma)
-    // mostrarMenuPrincipal();
+    do {
+        mostrarMenuPrincipal();
+        opcion = leerOpcionSegura(1, 9);
 
-    // 3. Cierre ordenado del sistema
-    cout << "[INFO] Guardando estado y cerrando sistema de forma segura..." << endl;
+        switch (opcion) {
+            case 1:
+                limpiarPantallaInterfaz();
+                cout << "[PENDIENTE] Aqui ira el modulo de deteccion de Eder.\n";
+                pausarConsolaInterfaz();
+                break;
+
+            case 2: {
+                if (total < MAX_DISPOSITIVOS) {
+                    char nuevoId[20];
+                    sprintf(nuevoId, "USB-%03d", total + 1);
+                    lista[total] = formularioRegistrarDispositivo(nuevoId);
+                    total++;
+                } else {
+                    cout << "\n[ERROR] Capacidad maxima alcanzada.\n";
+                }
+                pausarConsolaInterfaz();
+                break;
+            }
+
+            case 3:
+                limpiarPantallaInterfaz();
+                cout << "=== DISPOSITIVOS REGISTRADOS (" << total << ") ===\n\n";
+                for (int i = 0; i < total; ++i) {
+                    cout << lista[i].id << " | " << lista[i].nombre
+                         << " (" << lista[i].tipo << ") - Estado: "
+                         << lista[i].estado << "\n";
+                }
+                pausarConsolaInterfaz();
+                break;
+
+            case 4:
+                limpiarPantallaInterfaz();
+                cout << "[PENDIENTE] Aqui ira la busqueda por ID de Leonardo.\n";
+                pausarConsolaInterfaz();
+                break;
+
+            case 5:
+                if (total > 0) {
+                    formularioEditarDispositivo(lista[0]); // Prueba con el primer registro
+                } else {
+                    limpiarPantallaInterfaz();
+                    cout << "[AVISO] No hay dispositivos registrados para editar.\n";
+                }
+                pausarConsolaInterfaz();
+                break;
+
+            case 6:
+                limpiarPantallaInterfaz();
+                cout << "[PENDIENTE] Aqui ira la eliminacion de Leonardo.\n";
+                pausarConsolaInterfaz();
+                break;
+
+            case 7:
+                limpiarPantallaInterfaz();
+                cout << "[PENDIENTE] Aqui ira el historial de Emmanuel.\n";
+                pausarConsolaInterfaz();
+                break;
+
+            case 8:
+                mostrarReporteEstadistico(lista, total);
+                pausarConsolaInterfaz();
+                break;
+
+            case 9:
+                limpiarPantallaInterfaz();
+                cout << "[INFO] Guardando estado y cerrando sistema de forma segura...\n";
+                break;
+        }
+    } while (opcion != 9);
+
     return 0;
 }
